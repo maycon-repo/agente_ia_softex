@@ -1,4 +1,5 @@
 from ollama import chat
+import ollama
 
 # Modelo que será utilizado
 MODELO = "qwen3:4b"
@@ -52,7 +53,12 @@ def enviar_pergunta(pergunta):
         })
 
         return texto
-
-    except Exception as erro:
-
-        return f"Erro ao consultar IA: {erro}"
+ 
+    except ollama.ResponseError as e:
+        return(f"Erro da API ({e.status_code}): {e.error}")
+    except ollama.RequestError as e:
+        return(f"Erro na requisição: {e}")
+    except ConnectionError:
+        return("Não foi possível conectar ao servidor do Ollama.")
+    except Exception as e:
+        return(f"Erro ao consultar IA: {e}")
